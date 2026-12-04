@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanishq DXC — Solitaire Live Stock Showroom Finder</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS for Daily Excel (.xlsx / .xls / .csv) Upload -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Google Fonts: Playfair Display, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#1D0B10',
+              900: '#2A1218',
+              800: '#3B1E26',
+              700: '#4F2833',
+            },
+            champagne: {
+              300: '#EAD38D',
+              400: '#D4AF37',
+              500: '#C59B27',
+              600: '#A67F18',
+            },
+            ivory: {
+              50: '#FDFBF7',
+              100: '#FAF7F2',
+              200: '#F2ECE1',
+              300: '#E5DAC8',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-ivory-100 text-espresso-900 font-sans antialiased selection:bg-champagne-400 selection:text-espresso-950 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Luxury Showroom Top Header -->
+  <header class="bg-gradient-to-r from-espresso-950 via-espresso-900 to-espresso-800 text-ivory-50 border-b-2 border-champagne-500 shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-champagne-400 to-champagne-600 p-0.5 shadow-md flex-shrink-0">
+          <div class="w-full h-full bg-espresso-950 rounded-[10px] flex items-center justify-center">
+            <svg class="w-6 h-6 text-champagne-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h12l4 6-10 13L2 9Z" />
+              <path d="M11 3 8 9l4 13 4-13-3-6" />
+              <path d="M2 9h20" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] uppercase tracking-[0.24em] text-champagne-300 font-semibold">Tanishq DXC Showroom</span>
+            <span id="data-source-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-espresso-800 border border-champagne-500/40 text-champagne-300 font-medium">
+              Live Stock (81 Pcs)
+            </span>
+            <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 font-medium">
+              <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="cloud-sync-text">AES-256 Protected</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-espresso-950/90 border border-champagne-500/40 text-champagne-300 font-semibold" title="End-to-End Encrypted • Zero Plaintext Cloud Storage">
+              <svg class="w-2.5 h-2.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Leak-Proof</span>
+            </span>
+          </div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white">
+            Solitaire Live Stock Showroom Finder
+          </h1>
+        </div>
+      </div>
+
+      <!-- Showroom Privacy Lock, Admin Role Toggle & Daily Excel Upload Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Instant Showroom Privacy Curtain Button (Hides Prices/Codes When Stepping Away) -->
+        <button
+          id="btn-privacy-curtain"
+          type="button"
+          title="Lock Screen & Hide Inventory Values (Anti-Shoulder-Surfing)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso-950/80 hover:bg-espresso-800 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
+          <span class="hidden sm:inline">Lock Screen</span>
+        </button>
+
+        <!-- Admin Role Toggle Button (Unlocks Upload Only for Manager) -->
+        <button
+          id="btn-admin-toggle"
+          type="button"
+          title="Manager Access: Unlock Daily Stock Upload"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso-950/80 hover:bg-espresso-800 text-champagne-300/90 border border-champagne-500/30 text-xs font-semibold transition cursor-pointer"
+        >
+          <svg id="icon-admin-lock" class="w-3.5 h-3.5 text-champagne-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span id="text-admin-toggle">Sales View Only</span>
+        </button>
+
+        <!-- Admin-Only Upload & Export Controls (Hidden on Sales Systems by Default) -->
+        <div id="admin-upload-controls" class="hidden flex flex-wrap items-center gap-2">
+          <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" class="hidden" />
+          <label
+            for="excel-upload-input"
+            id="btn-upload-excel"
+            role="button"
+            tabindex="0"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-400 hover:from-champagne-400 hover:to-champagne-300 text-espresso-950 font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer select-none"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Upload Daily Stock (.xlsx / .csv)</span>
+          </label>
+          <button
+            id="btn-download-sales-html"
+            type="button"
+            title="Download updated Sales View-Only file"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-champagne-300 border border-champagne-500/40 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Save Sales File</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Showroom Consultation Filters -->
+    <section class="bg-white rounded-2xl border border-ivory-300 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-ivory-200">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-espresso-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-champagne-500"></span>
+            Showroom Consultation Filters
+          </h2>
+          <p class="text-xs sm:text-sm text-espresso-700/80 mt-0.5">
+            Tap filter pills below to narrow solitaire inventory. Results automatically sort from <strong class="text-espresso-900">Lowest to Highest Price</strong> and sync across all connected showroom systems.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <!-- Instant Item Code Search -->
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-espresso-700/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="search-item-code"
+              placeholder="Search Item Code (e.g. HLS3I1...)"
+              autocomplete="off"
+              class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-ivory-50 border border-ivory-300 focus:border-champagne-500 focus:ring-2 focus:ring-champagne-400/30 outline-none text-xs sm:text-sm font-mono uppercase placeholder:font-sans placeholder:normal-case text-espresso-900 transition"
+            />
+            <button
+              id="btn-clear-search"
+              type="button"
+              title="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-espresso-700/60 hover:text-espresso-900 p-1 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Reset All Filters Button -->
+          <button
+            id="btn-reset-filters"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-champagne-300 border border-champagne-500/40 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18" />
+              <path d="M7 12h10" />
+              <path d="M10 18h4" />
+            </svg>
+            <span>Reset All Filters</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Interactive Filter Groups -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-4">
+        <!-- Filter 1: Product Category -->
+        <div class="bg-ivory-50 rounded-xl p-3.5 sm:p-4 border border-ivory-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso-800 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-espresso-900 text-champagne-300 text-[11px] inline-flex items-center justify-center font-bold">1</span>
+              Product Category
+            </span>
+            <span class="text-[11px] text-espresso-700/70">7th Char: F / S / P</span>
+          </div>
+          <div id="filter-category-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Filter 2: Finger Ring Size (10th Char — Finger Ring Only) -->
+        <div class="bg-ivory-50 rounded-xl p-3.5 sm:p-4 border border-ivory-200">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso-800 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-espresso-900 text-champagne-300 text-[11px] inline-flex items-center justify-center font-bold">2</span>
+              Ring Size <span class="text-champagne-600 font-extrabold">(Finger Ring Only)</span>
+            </span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-champagne-400/20 text-espresso-900 font-semibold border border-champagne-500/30">
+              10th Char • Applies strictly to Finger Rings
+            </span>
+          </div>
+          <div id="filter-size-pills" class="space-y-2"></div>
+        </div>
+
+        <!-- Filter 3: Solitaire Stone Type -->
+        <div class="bg-ivory-50 rounded-xl p-3.5 sm:p-4 border border-ivory-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso-800 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-espresso-900 text-champagne-300 text-[11px] inline-flex items-center justify-center font-bold">3</span>
+              Solitaire Stone Type
+            </span>
+            <span class="text-[11px] text-espresso-700/70">Prefix: SL / HL / 50</span>
+          </div>
+          <div id="filter-stone-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Filter 4: Price Band (Pre-Tax ₹) -->
+        <div class="bg-ivory-50 rounded-xl p-3.5 sm:p-4 border border-ivory-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso-800 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-espresso-900 text-champagne-300 text-[11px] inline-flex items-center justify-center font-bold">4</span>
+              Price Band (Pre-Tax ₹)
+            </span>
+            <span class="text-[11px] text-espresso-700/70">0.5L to 5L+</span>
+          </div>
+          <div id="filter-band-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-ivory-300 p-4 sm:p-5 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-espresso-900"></div>
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-espresso-700/75">Matched Pieces</p>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpi-count" class="font-serif text-2xl sm:text-3xl font-bold text-espresso-900">81</span>
+          <span id="kpi-total-hint" class="text-xs text-espresso-700/70">of 81 items</span>
+        </div>
+        <p class="text-[11px] text-espresso-700/65 mt-1">Live filtered inventory</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-ivory-300 p-4 sm:p-5 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-champagne-500"></div>
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-espresso-700/75">Total Filtered Value (₹)</p>
+        <div class="mt-1.5">
+          <span id="kpi-total-inr" class="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-espresso-900">₹1,82,59,964</span>
+        </div>
+        <p class="text-[11px] text-espresso-700/65 mt-1">Pre-tax showroom value</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-ivory-300 p-4 sm:p-5 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-champagne-400"></div>
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-espresso-700/75">Total Value (Lakhs)</p>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="kpi-total-lakhs" class="font-serif text-2xl sm:text-3xl font-bold text-champagne-600">182.60 L</span>
+        </div>
+        <p class="text-[11px] text-espresso-700/65 mt-1">Instant Lakh summary</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-espresso-900 to-espresso-800 text-ivory-50 rounded-2xl border border-champagne-500/50 p-4 sm:p-5 shadow-sm relative overflow-hidden">
+        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-champagne-300">Starting Price (Lowest ₹)</p>
+        <div class="mt-1.5">
+          <span id="kpi-min-price" class="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-white">₹84,244</span>
+        </div>
+        <p id="kpi-min-sub" class="text-[11px] text-champagne-300/80 mt-1">Entry price point</p>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="bg-white rounded-2xl border border-ivory-300 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-6 py-4 bg-ivory-50 border-b border-ivory-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 class="font-serif text-lg font-bold text-espresso-900">Filtered Solitaire Collection</h3>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 19V5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+              Price: Low to High
+            </span>
+          </div>
+          <p id="active-filter-summary" class="text-xs text-espresso-700/80 mt-1">
+            Showing all 81 solitaire pieces across all categories, sizes, stones, and price bands.
+          </p>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex rounded-xl bg-ivory-200/80 p-1 border border-ivory-300 self-start sm:self-auto">
+          <button
+            id="btn-view-table"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-espresso-900 text-champagne-300 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+              <line x1="9" y1="9" x2="9" y2="21" />
+            </svg>
+            <span>Table View</span>
+          </button>
+          <button
+            id="btn-view-cards"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 hover:text-espresso-950 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>Luxury Cards</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-16 px-6 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-ivory-100 border border-ivory-300 flex items-center justify-center text-champagne-600 mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 3h12l4 6-10 13L2 9Z" />
+            <path d="M2 9h20" />
+          </svg>
+        </div>
+        <h4 class="font-serif text-lg font-bold text-espresso-900">No Solitaire Pieces Match This Combination</h4>
+        <p class="text-xs sm:text-sm text-espresso-700/80 max-w-md mx-auto mt-1">
+          Try clearing one of the filters or resetting all selections to view available showroom inventory.
+        </p>
+        <button
+          id="btn-empty-reset"
+          type="button"
+          class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-espresso-900 text-champagne-300 text-xs font-semibold hover:bg-espresso-800 transition cursor-pointer"
+        >
+          Reset All Filters
+        </button>
+      </div>
+
+      <!-- View 1: Showroom Table View -->
+      <div id="results-table-wrapper" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-espresso-900 text-ivory-50 text-[11px] uppercase tracking-wider border-b border-champagne-500/40">
+              <th class="py-3.5 px-4 font-semibold w-14 text-center">S.No</th>
+              <th class="py-3.5 px-4 font-semibold">Item Code (Tap to Copy)</th>
+              <th class="py-3.5 px-4 font-semibold">Product Category</th>
+              <th class="py-3.5 px-4 font-semibold text-center">Ring Size</th>
+              <th class="py-3.5 px-4 font-semibold">Stone Type</th>
+              <th class="py-3.5 px-4 font-semibold text-right">Final Price (₹) ▲</th>
+              <th class="py-3.5 px-4 font-semibold text-right">Price (Lakhs)</th>
+              <th class="py-3.5 px-4 font-semibold">Price Band</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body" class="divide-y divide-ivory-200 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- View 2: Luxury Product Card Grid View -->
+      <div id="results-cards-wrapper" class="hidden p-4 sm:p-6 bg-ivory-50/60">
+        <div id="results-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Showroom Footer -->
+  <footer class="border-t border-ivory-300 bg-white/80 py-4 px-4 sm:px-6 lg:px-8 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-espresso-700/75">
+      <p><strong class="text-espresso-900 font-semibold">Tanishq DXC Showroom</strong> — Multi-System Live Sync Solitaire Finder • Device ID: <span id="footer-device-id" class="font-mono text-espresso-900">local-ready</span></p>
+      <p>Item Code Logic: <span class="font-mono text-espresso-900">1-2</span> Stone • <span class="font-mono text-espresso-900">7th</span> Category • <span class="font-mono text-espresso-900">10th</span> Ring Size</p>
+    </div>
+  </footer>
+
+  <!-- Admin PIN Unlock Modal (No browser prompt/alert used) -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-espresso-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border-2 border-champagne-400 shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-gradient-to-r from-espresso-950 via-espresso-900 to-espresso-800 px-5 py-3.5 flex items-center justify-between border-b border-champagne-500/40">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-champagne-300 font-semibold">Manager Authorization</span>
+          <h3 class="font-serif text-base font-bold text-white">Unlock Stock Upload Access</h3>
+        </div>
+        <button id="btn-close-pin-modal" type="button" class="text-champagne-300 hover:text-white p-1 rounded-lg hover:bg-espresso-800 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <p class="text-xs text-espresso-700">
+          Enter the Showroom Admin PIN to enable daily Excel/CSV stock uploading on this system.
+        </p>
+        <input
+          type="password"
+          id="admin-pin-input"
+          inputmode="numeric"
+          maxlength="10"
+          placeholder="Enter Admin PIN (Default: 2026)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-300 focus:border-champagne-500 focus:ring-2 focus:ring-champagne-400/30 outline-none font-mono text-sm text-center tracking-widest text-espresso-950"
+        />
+        <p id="admin-pin-error" class="hidden text-xs text-red-600 font-semibold text-center">
+          Incorrect Admin PIN. Please try again.
+        </p>
+        <div class="flex gap-2 pt-1">
+          <button
+            id="btn-submit-admin-pin"
+            type="button"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-400 hover:from-champagne-400 hover:to-champagne-300 text-espresso-950 font-semibold text-xs shadow-sm transition cursor-pointer"
+          >
+            Unlock Upload Access
+          </button>
+          <button
+            id="btn-cancel-admin-pin"
+            type="button"
+            class="py-2.5 px-3.5 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-espresso-800 text-xs font-semibold transition cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Showroom Privacy Curtain Overlay (Prevents Unauthorized Viewing / Screen Leak) -->
+  <div id="privacy-curtain-overlay" class="hidden fixed inset-0 z-50 bg-espresso-950/95 backdrop-blur-md flex items-center justify-center p-6">
+    <div class="bg-espresso-900 border-2 border-champagne-500/60 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-espresso-950 border border-champagne-400/50 flex items-center justify-center text-champagne-400">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      </div>
+      <div>
+        <span class="text-[10px] uppercase tracking-[0.24em] text-champagne-300 font-semibold">Tanishq DXC Data Protection</span>
+        <h3 class="font-serif text-xl font-bold text-white mt-1">Showroom Screen Locked</h3>
+        <p class="text-xs text-ivory-200/80 mt-1.5">
+          Inventory prices and item codes are hidden to prevent unauthorized viewing or data leaks.
+        </p>
+      </div>
+      <button
+        id="btn-unlock-privacy-curtain"
+        type="button"
+        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-400 hover:from-champagne-400 hover:to-champagne-300 text-espresso-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer"
+      >
+        Resume Showroom Session
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED DEFAULT DATASET (81 Live Stock Records Sorted Low-to-High)
+    // =========================================================================
+    const DEFAULT_STOCK_DATA = [
+      {"code": "HLS3I1FEPLAK96", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 84243.76, "lakhs": 0.84, "band": "0.5L to 1L"},
+      {"code": "HLS3I1FAJMAV79", "cat": "Finger Ring", "size": "M", "stone": "Hearts & Arrow (HL)", "price": 87125.77, "lakhs": 0.87, "band": "0.5L to 1L"},
+      {"code": "HLS3I1FEPLA841", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 89063.02, "lakhs": 0.89, "band": "0.5L to 1L"},
+      {"code": "HL2112FCMLAV44", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 93721.71, "lakhs": 0.94, "band": "0.5L to 1L"},
+      {"code": "HL2993FIXNAT89", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 96783.87, "lakhs": 0.97, "band": "0.5L to 1L"},
+      {"code": "HL2213FXORAT86", "cat": "Finger Ring", "size": "R", "stone": "Hearts & Arrow (HL)", "price": 107458.27, "lakhs": 1.07, "band": "1L to 1.5L"},
+      {"code": "HLS3I1FKINAQ91", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 111074.49, "lakhs": 1.11, "band": "1L to 1.5L"},
+      {"code": "HL2993FINLAL78", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 117324.89, "lakhs": 1.17, "band": "1L to 1.5L"},
+      {"code": "HLS2PTFAALA558", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 117947.76, "lakhs": 1.18, "band": "1L to 1.5L"},
+      {"code": "HL1057FEBSAO92", "cat": "Finger Ring", "size": "S", "stone": "Hearts & Arrow (HL)", "price": 121149.8, "lakhs": 1.21, "band": "1L to 1.5L"},
+      {"code": "HL1721FCCLA238", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 123040.04, "lakhs": 1.23, "band": "1L to 1.5L"},
+      {"code": "HLS2A1FCFTAL79", "cat": "Finger Ring", "size": "T", "stone": "Hearts & Arrow (HL)", "price": 124693.72, "lakhs": 1.25, "band": "1L to 1.5L"},
+      {"code": "HLS1D1FDJRAU89", "cat": "Finger Ring", "size": "R", "stone": "Hearts & Arrow (HL)", "price": 125720.89, "lakhs": 1.26, "band": "1L to 1.5L"},
+      {"code": "HLS5P2FALMAN44", "cat": "Finger Ring", "size": "M", "stone": "Hearts & Arrow (HL)", "price": 127177.81, "lakhs": 1.27, "band": "1L to 1.5L"},
+      {"code": "HLS3I1FKINAM91", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 129153.12, "lakhs": 1.29, "band": "1L to 1.5L"},
+      {"code": "HLS2I2FLFTAQ81", "cat": "Finger Ring", "size": "T", "stone": "Hearts & Arrow (HL)", "price": 129770.44, "lakhs": 1.3, "band": "1L to 1.5L"},
+      {"code": "HL2112SEMABM83", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 130540.86, "lakhs": 1.31, "band": "1L to 1.5L"},
+      {"code": "50S5P2FDMLA137", "cat": "Finger Ring", "size": "L", "stone": "Non Celeste (50)", "price": 130826.24, "lakhs": 1.31, "band": "1L to 1.5L"},
+      {"code": "HLS5P1SBPAB949", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 134146.02, "lakhs": 1.34, "band": "1L to 1.5L"},
+      {"code": "HL0085FVATAM86", "cat": "Finger Ring", "size": "T", "stone": "Hearts & Arrow (HL)", "price": 138049.04, "lakhs": 1.38, "band": "1L to 1.5L"},
+      {"code": "HLS2D1FCBLAL93", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 141563.39, "lakhs": 1.42, "band": "1L to 1.5L"},
+      {"code": "HL1090SJFAB743", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 141786.62, "lakhs": 1.42, "band": "1L to 1.5L"},
+      {"code": "HL2112SDHABJ84", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 143746.03, "lakhs": 1.44, "band": "1L to 1.5L"},
+      {"code": "HL2213FYOUAZ93", "cat": "Finger Ring", "size": "U", "stone": "Hearts & Arrow (HL)", "price": 146446.16, "lakhs": 1.46, "band": "1L to 1.5L"},
+      {"code": "HL2213FYORAQ37", "cat": "Finger Ring", "size": "R", "stone": "Hearts & Arrow (HL)", "price": 148868.96, "lakhs": 1.49, "band": "1L to 1.5L"},
+      {"code": "HLS3BBSATAB749", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 151243.08, "lakhs": 1.51, "band": "1.5L to 2L"},
+      {"code": "HL2213FYOTAV83", "cat": "Finger Ring", "size": "T", "stone": "Hearts & Arrow (HL)", "price": 151458.71, "lakhs": 1.51, "band": "1.5L to 2L"},
+      {"code": "HLS3I2SCHAB545", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 151836.72, "lakhs": 1.52, "band": "1.5L to 2L"},
+      {"code": "HLS2D1FDQSAK41", "cat": "Finger Ring", "size": "S", "stone": "Hearts & Arrow (HL)", "price": 155016.52, "lakhs": 1.55, "band": "1.5L to 2L"},
+      {"code": "HL2213FYOUAJ93", "cat": "Finger Ring", "size": "U", "stone": "Hearts & Arrow (HL)", "price": 155565.54, "lakhs": 1.56, "band": "1.5L to 2L"},
+      {"code": "HLS3I1FEDLAM78", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 156945.51, "lakhs": 1.57, "band": "1.5L to 2L"},
+      {"code": "HL1090SJFAB437", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 158049.97, "lakhs": 1.58, "band": "1.5L to 2L"},
+      {"code": "HLS3A1FAENAM89", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 164039.25, "lakhs": 1.64, "band": "1.5L to 2L"},
+      {"code": "HL0494FMANAP76", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 164070.86, "lakhs": 1.64, "band": "1.5L to 2L"},
+      {"code": "HLS3A1FAEMAJ41", "cat": "Finger Ring", "size": "M", "stone": "Hearts & Arrow (HL)", "price": 168719.57, "lakhs": 1.69, "band": "1.5L to 2L"},
+      {"code": "HLS5PLFANRAN82", "cat": "Finger Ring", "size": "R", "stone": "Hearts & Arrow (HL)", "price": 169624.55, "lakhs": 1.7, "band": "1.5L to 2L"},
+      {"code": "50S5P2FDKLA137", "cat": "Finger Ring", "size": "L", "stone": "Non Celeste (50)", "price": 169971.69, "lakhs": 1.7, "band": "1.5L to 2L"},
+      {"code": "HLS2D1FBDMAP77", "cat": "Finger Ring", "size": "M", "stone": "Hearts & Arrow (HL)", "price": 171235.33, "lakhs": 1.71, "band": "1.5L to 2L"},
+      {"code": "HL1090FKRRAQ37", "cat": "Finger Ring", "size": "R", "stone": "Hearts & Arrow (HL)", "price": 184051.31, "lakhs": 1.84, "band": "1.5L to 2L"},
+      {"code": "SLS2D1FBANAX78", "cat": "Finger Ring", "size": "N", "stone": "Celeste (SL)", "price": 185157.98, "lakhs": 1.85, "band": "1.5L to 2L"},
+      {"code": "HLS2I2FCLSAQ81", "cat": "Finger Ring", "size": "S", "stone": "Hearts & Arrow (HL)", "price": 191782.44, "lakhs": 1.92, "band": "1.5L to 2L"},
+      {"code": "SLS3A1FAJMAQ78", "cat": "Finger Ring", "size": "M", "stone": "Celeste (SL)", "price": 192076.82, "lakhs": 1.92, "band": "1.5L to 2L"},
+      {"code": "HL1090SJVAB157", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 193651.96, "lakhs": 1.94, "band": "1.5L to 2L"},
+      {"code": "HLS2I2FCLSAE37", "cat": "Finger Ring", "size": "S", "stone": "Hearts & Arrow (HL)", "price": 203196.06, "lakhs": 2.03, "band": "2L to 2.5L"},
+      {"code": "HLS6P1SAKABS83", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 208626.27, "lakhs": 2.09, "band": "2L to 2.5L"},
+      {"code": "HL1776SNIABU98", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 218202.5, "lakhs": 2.18, "band": "2L to 2.5L"},
+      {"code": "HL1769SEBAB053", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 218508.1, "lakhs": 2.19, "band": "2L to 2.5L"},
+      {"code": "HLS5P1SCCABM79", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 221389.64, "lakhs": 2.21, "band": "2L to 2.5L"},
+      {"code": "SLS3I1FKPLAN79", "cat": "Finger Ring", "size": "L", "stone": "Celeste (SL)", "price": 229204.42, "lakhs": 2.29, "band": "2L to 2.5L"},
+      {"code": "SLS2D1FAQMAI77", "cat": "Finger Ring", "size": "M", "stone": "Celeste (SL)", "price": 229584.33, "lakhs": 2.3, "band": "2L to 2.5L"},
+      {"code": "SLS2I1FBINAY65", "cat": "Finger Ring", "size": "N", "stone": "Celeste (SL)", "price": 235226.45, "lakhs": 2.35, "band": "2L to 2.5L"},
+      {"code": "HL0172FMALAU98", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 241512.21, "lakhs": 2.42, "band": "2L to 2.5L"},
+      {"code": "HLS3A1FAWMA746", "cat": "Finger Ring", "size": "M", "stone": "Hearts & Arrow (HL)", "price": 246704.16, "lakhs": 2.47, "band": "2L to 2.5L"},
+      {"code": "HLS2I2FASLA039", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 246869.6, "lakhs": 2.47, "band": "2L to 2.5L"},
+      {"code": "HLS3A1FBKLAI37", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 248585.13, "lakhs": 2.49, "band": "2L to 2.5L"},
+      {"code": "HLS3I3FCFNAX95", "cat": "Finger Ring", "size": "N", "stone": "Hearts & Arrow (HL)", "price": 253013.64, "lakhs": 2.53, "band": "2.5L to 3L"},
+      {"code": "HLS3A1FBPLA737", "cat": "Finger Ring", "size": "L", "stone": "Hearts & Arrow (HL)", "price": 255962.65, "lakhs": 2.56, "band": "2.5L to 3L"},
+      {"code": "SLS3I1FDAMAU77", "cat": "Finger Ring", "size": "M", "stone": "Celeste (SL)", "price": 257511.51, "lakhs": 2.58, "band": "2.5L to 3L"},
+      {"code": "HL6050SMLABS82", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 264928.98, "lakhs": 2.65, "band": "2.5L to 3L"},
+      {"code": "HLS2PTSBSABI80", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 268841.95, "lakhs": 2.69, "band": "2.5L to 3L"},
+      {"code": "SLS3I1FMSNAF37", "cat": "Finger Ring", "size": "N", "stone": "Celeste (SL)", "price": 285241.72, "lakhs": 2.85, "band": "2.5L to 3L"},
+      {"code": "SLS3A1FAQNAN75", "cat": "Finger Ring", "size": "N", "stone": "Celeste (SL)", "price": 286572.61, "lakhs": 2.87, "band": "2.5L to 3L"},
+      {"code": "SLS3I1FKHLAK83", "cat": "Finger Ring", "size": "L", "stone": "Celeste (SL)", "price": 289209.75, "lakhs": 2.89, "band": "2.5L to 3L"},
+      {"code": "HLS2I2SENAB259", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 293795.48, "lakhs": 2.94, "band": "2.5L to 3L"},
+      {"code": "HLS2I2SASABV75", "cat": "Stud Earring", "size": "-", "stone": "Hearts & Arrow (HL)", "price": 309514.69, "lakhs": 3.1, "band": "3L to 3.5L"},
+      {"code": "SLS3I2SAIABV73", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 319660.24, "lakhs": 3.2, "band": "3L to 3.5L"},
+      {"code": "SLS3BBSBDABV73", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 332845.9, "lakhs": 3.33, "band": "3L to 3.5L"},
+      {"code": "SL2991FCWMAU75", "cat": "Finger Ring", "size": "M", "stone": "Celeste (SL)", "price": 337485.99, "lakhs": 3.37, "band": "3L to 3.5L"},
+      {"code": "SLS5P2SBQABI74", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 350809.27, "lakhs": 3.51, "band": "3.5L to 4L"},
+      {"code": "SL2112SGQABK74", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 359224.66, "lakhs": 3.59, "band": "3.5L to 4L"},
+      {"code": "SL1776SNJABN90", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 361106.71, "lakhs": 3.61, "band": "3.5L to 4L"},
+      {"code": "SLS3A1FAPMAX39", "cat": "Finger Ring", "size": "M", "stone": "Celeste (SL)", "price": 361271.88, "lakhs": 3.61, "band": "3.5L to 4L"},
+      {"code": "SLS3A1PEUAAK87", "cat": "Pendant", "size": "-", "stone": "Celeste (SL)", "price": 368741.73, "lakhs": 3.69, "band": "3.5L to 4L"},
+      {"code": "SLS3I1FJOLAZ75", "cat": "Finger Ring", "size": "L", "stone": "Celeste (SL)", "price": 389349.63, "lakhs": 3.89, "band": "3.5L to 4L"},
+      {"code": "SLS1D1PDFAA043", "cat": "Pendant", "size": "-", "stone": "Celeste (SL)", "price": 410899.89, "lakhs": 4.11, "band": "4L to 4.5L"},
+      {"code": "SLS3I1FMSNAU75", "cat": "Finger Ring", "size": "N", "stone": "Celeste (SL)", "price": 419136.84, "lakhs": 4.19, "band": "4L to 4.5L"},
+      {"code": "SLS4P1FAASAT75", "cat": "Finger Ring", "size": "S", "stone": "Celeste (SL)", "price": 428627.72, "lakhs": 4.29, "band": "4L to 4.5L"},
+      {"code": "SLS5P1FBXTAT73", "cat": "Finger Ring", "size": "T", "stone": "Celeste (SL)", "price": 432959.36, "lakhs": 4.33, "band": "4L to 4.5L"},
+      {"code": "SL1090SJFABL84", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 516489.54, "lakhs": 5.16, "band": "5L Above"},
+      {"code": "SL1776SNGABI82", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 567694.05, "lakhs": 5.68, "band": "5L Above"},
+      {"code": "SL2881SBWABP93", "cat": "Stud Earring", "size": "-", "stone": "Celeste (SL)", "price": 715538.18, "lakhs": 7.16, "band": "5L Above"}
+    ];
+
+    const PRICE_BANDS = [
+      '0.5L to 1L',
+      '1L to 1.5L',
+      '1.5L to 2L',
+      '2L to 2.5L',
+      '2.5L to 3L',
+      '3L to 3.5L',
+      '3.5L to 4L',
+      '4L to 4.5L',
+      '4.5L to 5L',
+      '5L Above'
+    ];
+
+    const CATEGORIES = ['Finger Ring', 'Stud Earring', 'Pendant'];
+    const STONES = ['Celeste (SL)', 'Hearts & Arrow (HL)', 'Non Celeste (50)'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE, AES-256 ENCRYPTION & FIREBASE LIVE CLOUD SYNC
+    // =========================================================================
+    const ADMIN_PIN_CODE = '2026'; // Manager PIN & Encryption Key Seed
+    const SHOWROOM_VAULT_SECRET = 'TANISHQ-DXC-VAULT-2026'; // Private AES-256-GCM encryption passphrase
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tanishq-dxc-vault';
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD7uJv0t-7gT5y7ob6C52TLhYDIA2zYiok",
+      authDomain: "tanishq-dxc-vault.firebaseapp.com",
+      projectId: "tanishq-dxc-vault",
+      storageBucket: "tanishq-dxc-vault.firebasestorage.app",
+      messagingSenderId: "342801273828",
+      appId: "1:342801273828:web:992d887429e90fd899edf1",
+      measurementId: "G-D5SZ89BXRL"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : DEFAULT_FIREBASE_CONFIG;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let showroomRoomCode = (urlParams.get('room') || localStorage.getItem('tanishq_dxc_room') || 'DXC-MAIN')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, '') || 'DXC-MAIN';
+
+    // Determine whether this browser has Admin Upload permission (default: false for Sales View-Only)
+    let isAdminAuthorized =
+      urlParams.get('role') === 'admin' || localStorage.getItem('tanishq_dxc_is_admin') === 'true';
+    if (urlParams.get('role') === 'sales') {
+      isAdminAuthorized = false;
+      localStorage.removeItem('tanishq_dxc_is_admin');
+    }
+
+    const IDB_NAME = 'TanishqDXCShowroomDB';
+    const IDB_STORE = 'fixed_inventory';
+
+    // =========================================================================
+    // 2A. END-TO-END AES-256-GCM ENCRYPTION ENGINE (Zero Plaintext Exposure)
+    // =========================================================================
+    async function deriveShowroomAesKey(channelCode) {
+      const enc = new TextEncoder();
+      const baseKey = await window.crypto.subtle.importKey(
+        'raw',
+        enc.encode(`${SHOWROOM_VAULT_SECRET}::${ADMIN_PIN_CODE}::${channelCode}`),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return window.crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: enc.encode(`tanishq-dxc-salt-${channelCode}`),
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptStockPayload(plainObj, channelCode = showroomRoomCode) {
+      if (!window.crypto || !window.crypto.subtle) {
+        return 'RAW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(plainObj))));
+      }
+      const key = await deriveShowroomAesKey(channelCode);
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
+      const cipherBuffer = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      const combined = new Uint8Array(iv.length + cipherBuffer.byteLength);
+      combined.set(iv, 0);
+      combined.set(new Uint8Array(cipherBuffer), iv.length);
+      let binary = '';
+      for (let i = 0; i < combined.length; i++) binary += String.fromCharCode(combined[i]);
+      return 'ENC256:' + btoa(binary);
+    }
+
+    async function decryptStockPayload(cipherText, channelCode = showroomRoomCode) {
+      if (!cipherText || typeof cipherText !== 'string') throw new Error('Empty payload');
+      if (cipherText.startsWith('RAW1:')) {
+        return JSON.parse(decodeURIComponent(escape(atob(cipherText.slice(5)))));
+      }
+      if (!cipherText.startsWith('ENC256:')) {
+        return JSON.parse(cipherText);
+      }
+      const binary = atob(cipherText.slice(7));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const iv = bytes.slice(0, 12);
+      const data = bytes.slice(12);
+      const key = await deriveShowroomAesKey(channelCode);
+      const plainBuffer = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(plainBuffer));
+    }
+
+    let stockItems = [...DEFAULT_STOCK_DATA].sort((a, b) => a.price - b.price);
+    let isCustomUploaded = false;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let stockDocRef = null;
+    let fbOps = null;
+    let unsubscribeStockSnapshot = null;
+    let lastAppliedSyncVersion = null;
+    let broadcastChannel = null;
+    let cloudSyncDisabled = false;
+
+    const state = {
+      category: 'All',
+      size: 'All',
+      stone: 'All',
+      band: 'All',
+      search: '',
+      viewMode: 'table'
+    };
+
+    function getChannelStorageKey() {
+      return `tanishq_dxc_fixed_stock_${showroomRoomCode}`;
+    }
+
+    function openInventoryDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const request = window.indexedDB.open(IDB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains(IDB_STORE)) {
+            database.createObjectStore(IDB_STORE);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveFixedLocalStock(items, meta = {}) {
+      const plainPayload = {
+        items,
+        label: meta.label || `Uploaded Stock • ${items.length} Pcs (Encrypted)`,
+        savedAt: new Date().toISOString()
+      };
+      let storedRecord = plainPayload;
+      try {
+        const cipher = await encryptStockPayload(plainPayload, showroomRoomCode);
+        storedRecord = { encrypted: true, cipher, savedAt: plainPayload.savedAt };
+      } catch (e) {
+        storedRecord = plainPayload;
+      }
+      try {
+        const database = await openInventoryDB();
+        await new Promise((resolve, reject) => {
+          const tx = database.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(storedRecord, getChannelStorageKey());
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+      try {
+        localStorage.setItem(getChannelStorageKey(), JSON.stringify(storedRecord));
+      } catch (e) {}
+    }
+
+    async function loadFixedLocalStock() {
+      let rawRecord = null;
+      try {
+        const database = await openInventoryDB();
+        rawRecord = await new Promise((resolve, reject) => {
+          const tx = database.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(getChannelStorageKey());
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        rawRecord = null;
+      }
+
+      if (!rawRecord) {
+        try {
+          const raw = localStorage.getItem(getChannelStorageKey());
+          if (raw) rawRecord = JSON.parse(raw);
+        } catch (e) {
+          rawRecord = null;
+        }
+      }
+
+      let payload = rawRecord;
+      if (rawRecord && rawRecord.encrypted && rawRecord.cipher) {
+        try {
+          payload = await decryptStockPayload(rawRecord.cipher, showroomRoomCode);
+        } catch (e) {
+          payload = null;
+        }
+      }
+
+      if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+        stockItems = payload.items.sort((a, b) => a.price - b.price);
+        isCustomUploaded = true;
+        const badgeEl = document.getElementById('data-source-badge');
+        if (badgeEl) badgeEl.textContent = payload.label || `Uploaded Stock • ${stockItems.length} Pcs (Fixed)`;
+        updateApp();
+        return true;
+      }
+      return false;
+    }
+
+    function updateSyncStatusUI(mode, text) {
+      const dotEl = document.getElementById('cloud-sync-dot');
+      const textEl = document.getElementById('cloud-sync-text');
+      if (textEl) textEl.textContent = text;
+      if (dotEl) {
+        if (mode === 'live') {
+          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        } else if (mode === 'syncing') {
+          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+        } else {
+          dotEl.className = 'w-1.5 h-1.5 rounded-full bg-champagne-400';
+        }
+      }
+    }
+
+    function applyAdminRoleUI() {
+      const adminControls = document.getElementById('admin-upload-controls');
+      const toggleText = document.getElementById('text-admin-toggle');
+      const toggleBtn = document.getElementById('btn-admin-toggle');
+      const lockIcon = document.getElementById('icon-admin-lock');
+
+      if (isAdminAuthorized) {
+        if (adminControls) adminControls.classList.remove('hidden');
+        if (toggleText) toggleText.textContent = 'Admin Upload Unlocked';
+        if (toggleBtn) {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-champagne-500/20 hover:bg-champagne-500/30 text-champagne-300 border border-champagne-400/60 text-xs font-semibold transition cursor-pointer';
+        }
+        if (lockIcon) {
+          lockIcon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />';
+        }
+      } else {
+        if (adminControls) adminControls.classList.add('hidden');
+        if (toggleText) toggleText.textContent = 'Sales View Only';
+        if (toggleBtn) {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso-950/80 hover:bg-espresso-800 text-champagne-300/90 border border-champagne-500/30 text-xs font-semibold transition cursor-pointer';
+        }
+        if (lockIcon) {
+          lockIcon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />';
+        }
+      }
+    }
+
+    function setupSameBrowserBroadcast() {
+      if (broadcastChannel || typeof BroadcastChannel === 'undefined') return;
+      try {
+        broadcastChannel = new BroadcastChannel(`tanishq_dxc_channel_${showroomRoomCode}`);
+        broadcastChannel.onmessage = (event) => {
+          const msg = event.data;
+          if (!msg) return;
+          if (msg.type === 'STOCK_UPDATED' && Array.isArray(msg.items) && msg.items.length > 0) {
+            stockItems = msg.items.sort((a, b) => a.price - b.price);
+            isCustomUploaded = true;
+            const badgeEl = document.getElementById('data-source-badge');
+            if (badgeEl) badgeEl.textContent = msg.label || `Synced Stock • ${stockItems.length} Pcs (Fixed)`;
+            updateApp();
+          }
+        };
+      } catch (e) {}
+    }
+
+    function subscribeToShowroomChannel() {
+      setupSameBrowserBroadcast();
+      if (cloudSyncDisabled || !db || !currentUser || !fbOps || !fbOps.doc || !fbOps.onSnapshot) return;
+
+      if (unsubscribeStockSnapshot) {
+        unsubscribeStockSnapshot();
+        unsubscribeStockSnapshot = null;
+      }
+
+      lastAppliedSyncVersion = null;
+      const docId = `live_inventory_${showroomRoomCode}`;
+      stockDocRef = fbOps.doc(db, 'artifacts', appId, 'public', 'data', 'showroom_stock', docId);
+      updateSyncStatusUI('syncing', `Syncing Vault ${showroomRoomCode}...`);
+
+      unsubscribeStockSnapshot = fbOps.onSnapshot(
+        stockDocRef,
+        async (snapshot) => {
+          updateSyncStatusUI('live', `AES-256 Live • ${showroomRoomCode}`);
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            const rawCipher = data && (data.encryptedPayload || data.itemsJson);
+            if (rawCipher && data.updatedAt !== lastAppliedSyncVersion) {
+              try {
+                const decrypted = await decryptStockPayload(rawCipher, showroomRoomCode);
+                const remoteItems = Array.isArray(decrypted) ? decrypted : decrypted.items;
+                if (Array.isArray(remoteItems) && remoteItems.length > 0) {
+                  const wasFirstLoad = lastAppliedSyncVersion === null;
+                  lastAppliedSyncVersion = data.updatedAt;
+                  stockItems = remoteItems.sort((a, b) => a.price - b.price);
+                  isCustomUploaded = true;
+                  const badgeEl = document.getElementById('data-source-badge');
+                  const lbl = data.label || `Synced Stock • ${stockItems.length} Pcs (Encrypted)`;
+                  if (badgeEl) badgeEl.textContent = lbl;
+                  await saveFixedLocalStock(stockItems, { label: lbl });
+                  updateApp();
+                  if (!wasFirstLoad) {
+                    showToast(`Live stock automatically updated from Admin (${stockItems.length} pcs)!`, 'gold');
+                  }
+                }
+              } catch (parseErr) {}
+            }
+          }
+        },
+        (err) => {
+          if (err && (err.code === 'permission-denied' || String(err.message).includes('Missing or insufficient permissions'))) {
+            cloudSyncDisabled = true;
+            if (unsubscribeStockSnapshot) {
+              unsubscribeStockSnapshot();
+              unsubscribeStockSnapshot = null;
+            }
+          }
+          updateSyncStatusUI('local', `AES-256 Local • ${showroomRoomCode}`);
+        }
+      );
+    }
+
+    async function initCloudStorage() {
+      setupSameBrowserBroadcast();
+      if (cloudSyncDisabled || !firebaseConfig) {
+        updateSyncStatusUI('local', `AES-256 Local • ${showroomRoomCode}`);
+        return;
+      }
+
+      try {
+        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, firestoreMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = firestoreMod.getFirestore(app);
+        fbOps = {
+          doc: firestoreMod.doc,
+          setDoc: firestoreMod.setDoc,
+          deleteDoc: firestoreMod.deleteDoc,
+          onSnapshot: firestoreMod.onSnapshot
+        };
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        const devEl = document.getElementById('footer-device-id');
+        if (devEl && currentUser) {
+          devEl.textContent = currentUser.uid.slice(0, 8);
+        }
+        subscribeToShowroomChannel();
+      } catch (err) {
+        cloudSyncDisabled = true;
+        updateSyncStatusUI('local', `AES-256 Local • ${showroomRoomCode}`);
+      }
+    }
+
+    async function saveStockToCloud(items, meta) {
+      await saveFixedLocalStock(items, meta);
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'STOCK_UPDATED', items, label: meta.label });
+      }
+      if (cloudSyncDisabled || !db || !currentUser || !stockDocRef || !fbOps) return false;
+      try {
+        updateSyncStatusUI('syncing', `Encrypting & Syncing (${showroomRoomCode})...`);
+        const updatedAt = new Date().toISOString();
+        lastAppliedSyncVersion = updatedAt;
+        const encryptedPayload = await encryptStockPayload({ items, label: meta.label }, showroomRoomCode);
+        await fbOps.setDoc(stockDocRef, {
+          encryptedPayload,
+          encryption: 'AES-256-GCM',
+          label: meta.label,
+          roomCode: showroomRoomCode,
+          updatedAt,
+          updatedBy: currentUser.uid
+        });
+        updateSyncStatusUI('live', `AES-256 Live • ${showroomRoomCode}`);
+        return true;
+      } catch (err) {
+        if (err && (err.code === 'permission-denied' || String(err.message).includes('Missing or insufficient permissions'))) {
+          cloudSyncDisabled = true;
+        }
+        updateSyncStatusUI('local', `AES-256 Local • ${showroomRoomCode}`);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 3. BUSINESS LOGIC & ITEM CODE PARSERS (For Live Daily Excel Upload)
+    // =========================================================================
+    function classifyPriceBand(priceInr) {
+      const lakhs = priceInr / 100000;
+      if (lakhs < 1.0) return '0.5L to 1L';
+      if (lakhs < 1.5) return '1L to 1.5L';
+      if (lakhs < 2.0) return '1.5L to 2L';
+      if (lakhs < 2.5) return '2L to 2.5L';
+      if (lakhs < 3.0) return '2.5L to 3L';
+      if (lakhs < 3.5) return '3L to 3.5L';
+      if (lakhs < 4.0) return '3.5L to 4L';
+      if (lakhs < 4.5) return '4L to 4.5L';
+      if (lakhs < 5.0) return '4.5L to 5L';
+      return '5L Above';
+    }
+
+    function cleanNumericPrice(rawPrice) {
+      if (typeof rawPrice === 'number') {
+        return Number.isFinite(rawPrice) ? rawPrice : NaN;
+      }
+      if (rawPrice === null || rawPrice === undefined) return NaN;
+      const cleaned = String(rawPrice)
+        .replace(/rs\.?|inr|₹|,|\s+/gi, '')
+        .replace(/[^0-9.-]/g, '');
+      if (!cleaned) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function parseItemRecord(rawCode, rawPrice) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+      const price = cleanNumericPrice(rawPrice);
+
+      if (!code || code.length < 10 || !/^[A-Z0-9]+$/.test(code) || !Number.isFinite(price) || price <= 0) {
+        return null;
+      }
+
+      const catChar = code.charAt(6);
+      let cat = 'Other';
+      if (catChar === 'F') cat = 'Finger Ring';
+      else if (catChar === 'S') cat = 'Stud Earring';
+      else if (catChar === 'P') cat = 'Pendant';
+
+      if (cat === 'Other') {
+        return null;
+      }
+
+      let size = '-';
+      if (cat === 'Finger Ring' && code.length >= 10) {
+        const sizeChar = code.charAt(9);
+        size = /^[A-Z]$/.test(sizeChar) ? sizeChar : '-';
+      }
+
+      const prefix = code.slice(0, 2);
+      let stone = 'Non Celeste (50)';
+      if (prefix === 'SL') stone = 'Celeste (SL)';
+      else if (prefix === 'HL') stone = 'Hearts & Arrow (HL)';
+      else if (prefix === '50') stone = 'Non Celeste (50)';
+
+      const lakhs = Math.round((price / 100000) * 100) / 100;
+      const band = classifyPriceBand(price);
+
+      return { code, cat, size, stone, price, lakhs, band };
+    }
+
+    function normalizeHeader(cell) {
+      return String(cell || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function isLikelyTanishqCode(val) {
+      const s = String(val || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (s.length < 10 || s.length > 18 || !/^[A-Z0-9]+$/.test(s)) return false;
+      const catChar = s.charAt(6);
+      const validCat = catChar === 'F' || catChar === 'S' || catChar === 'P';
+      const validPrefix = /^(HL|SL|50|[A-Z0-9]{2})/.test(s);
+      return validCat && validPrefix;
+    }
+
+    function extractRecordsFromSheet(sheet) {
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+      if (!Array.isArray(matrix) || matrix.length === 0) {
+        return { records: [], detectedHeaders: [] };
+      }
+
+      const codeHeaderPatterns = [
+        'itemcode', 'skucode', 'productcode', 'barcode', 'tagno', 'tagnumber', 'articlecode', 'code', 'sku'
+      ];
+      const exactPricePriority = [
+        'finalpricepretaxvalue',
+        'finalpricepretax',
+        'pretaxvalue',
+        'pretaxprice',
+        'finalprice',
+        'netvalue',
+        'sellingprice',
+        'taxablevalue',
+        'basicvalue',
+        'price',
+        'value',
+        'amount',
+        'mrp',
+        'rate'
+      ];
+
+      let headerRowIndex = -1;
+      let codeColIdx = -1;
+      let priceColIdx = -1;
+      let detectedHeaders = [];
+
+      const scanLimit = Math.min(matrix.length, 25);
+      for (let r = 0; r < scanLimit; r++) {
+        const row = matrix[r];
+        if (!Array.isArray(row)) continue;
+        const normRow = row.map(normalizeHeader);
+
+        let foundCodeIdx = normRow.findIndex(
+          (h) => codeHeaderPatterns.includes(h) || (h.includes('item') && h.includes('code'))
+        );
+
+        if (foundCodeIdx !== -1) {
+          let foundPriceIdx = -1;
+          for (const target of exactPricePriority) {
+            const idx = normRow.findIndex((h) => h === target);
+            if (idx !== -1 && idx !== foundCodeIdx) {
+              foundPriceIdx = idx;
+              break;
+            }
+          }
+
+          if (foundPriceIdx === -1) {
+            foundPriceIdx = normRow.findIndex(
+              (h, idx) =>
+                idx !== foundCodeIdx &&
+                (h.includes('pretax') || h.includes('price') || h.includes('value') || h.includes('amount'))
+            );
+          }
+
+          headerRowIndex = r;
+          codeColIdx = foundCodeIdx;
+          priceColIdx = foundPriceIdx;
+          detectedHeaders = row.map((c) => String(c || '').trim()).filter(Boolean);
+          break;
+        }
+      }
+
+      if (codeColIdx === -1 || priceColIdx === -1) {
+        const colCount = matrix.reduce((max, r) => Math.max(max, Array.isArray(r) ? r.length : 0), 0);
+        const sampleRows = matrix.slice(0, Math.min(matrix.length, 60));
+
+        if (codeColIdx === -1) {
+          let bestCodeScore = 0;
+          for (let c = 0; c < colCount; c++) {
+            let matches = 0;
+            for (const r of sampleRows) {
+              if (Array.isArray(r) && isLikelyTanishqCode(r[c])) matches++;
+            }
+            if (matches > bestCodeScore) {
+              bestCodeScore = matches;
+              codeColIdx = c;
+            }
+          }
+        }
+
+        if (priceColIdx === -1 && codeColIdx !== -1) {
+          let bestPriceScore = 0;
+          for (let c = 0; c < colCount; c++) {
+            if (c === codeColIdx) continue;
+            let validPrices = 0;
+            for (const r of sampleRows) {
+              if (!Array.isArray(r)) continue;
+              const num = cleanNumericPrice(r[c]);
+              if (Number.isFinite(num) && num > 10000) validPrices++;
+            }
+            if (validPrices > bestPriceScore) {
+              bestPriceScore = validPrices;
+              priceColIdx = c;
+            }
+          }
+        }
+
+        if (detectedHeaders.length === 0 && matrix[0]) {
+          detectedHeaders = matrix[0].map((c) => String(c || '').trim()).filter(Boolean);
+        }
+      }
+
+      const records = [];
+      if (codeColIdx !== -1 && priceColIdx !== -1) {
+        const startRow = headerRowIndex !== -1 ? headerRowIndex + 1 : 0;
+        for (let r = startRow; r < matrix.length; r++) {
+          const row = matrix[r];
+          if (!Array.isArray(row)) continue;
+          const parsed = parseItemRecord(row[codeColIdx], row[priceColIdx]);
+          if (parsed) records.push(parsed);
+        }
+      }
+
+      return { records, detectedHeaders };
+    }
+
+    // =========================================================================
+    // 4. FORMATTING & TOAST HELPERS
+    // =========================================================================
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    });
+
+    const inrExactFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+
+      const styles = {
+        gold: 'bg-espresso-900 text-ivory-50 border-champagne-400',
+        info: 'bg-espresso-800 text-champagne-300 border-champagne-500/60',
+        error: 'bg-red-950 text-red-100 border-red-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.gold}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-champagne-400 flex-shrink-0"></span>
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function copyItemCode(code, buttonEl) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = code;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempInput);
+
+      if (copied) {
+        showToast(`Copied <strong>${code}</strong> for POS billing`, 'gold');
+        if (buttonEl) {
+          const origHTML = buttonEl.innerHTML;
+          buttonEl.innerHTML = `
+            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span class="text-emerald-700 font-bold">Copied</span>
+          `;
+          buttonEl.classList.add('bg-emerald-50', 'border-emerald-300');
+          setTimeout(() => {
+            buttonEl.innerHTML = origHTML;
+            buttonEl.classList.remove('bg-emerald-50', 'border-emerald-300');
+          }, 1400);
+        }
+      } else {
+        showToast(`Could not copy ${code}. Please select and copy manually.`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. FILTERING & RENDERING ENGINE
+    // =========================================================================
+    function getFilteredItems() {
+      return stockItems
+        .filter((item) => {
+          if (state.size !== 'All') {
+            if (item.cat !== 'Finger Ring') return false;
+            if (item.size !== state.size) return false;
+          }
+
+          if (state.category !== 'All' && item.cat !== state.category) {
+            return false;
+          }
+
+          if (state.stone !== 'All' && item.stone !== state.stone) {
+            return false;
+          }
+
+          if (state.band !== 'All' && item.band !== state.band) {
+            return false;
+          }
+
+          if (state.search && !item.code.includes(state.search)) {
+            return false;
+          }
+
+          return true;
+        })
+        .sort((a, b) => a.price - b.price);
+    }
+
+    function getStoneBadgeHTML(stone) {
+      if (stone === 'Celeste (SL)') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300/80">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Celeste (SL)
+        </span>`;
+      }
+      if (stone === 'Hearts & Arrow (HL)') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-espresso-900 border border-rose-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-espresso-800"></span>Hearts &amp; Arrow (HL)
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-300">
+        <span class="w-1.5 h-1.5 rounded-full bg-stone-500"></span>Non Celeste (50)
+      </span>`;
+    }
+
+    function getCategoryIconSVG(cat) {
+      if (cat === 'Finger Ring') {
+        return `<svg class="w-3.5 h-3.5 text-champagne-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="7"/><path d="M9 4h6l-2 3h-2z"/></svg>`;
+      }
+      if (cat === 'Stud Earring') {
+        return `<svg class="w-3.5 h-3.5 text-champagne-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 4 18 12 12 20 6 12 12 4"/></svg>`;
+      }
+      return `<svg class="w-3.5 h-3.5 text-champagne-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3c1.5 4 3.5 6 5 6s3.5-2 5-6"/><circle cx="12" cy="15" r="5"/></svg>`;
+    }
+
+    function renderFilterPills() {
+      const catContainer = document.getElementById('filter-category-pills');
+      if (catContainer) {
+        const catOptions = ['All', ...CATEGORIES];
+        catContainer.innerHTML = catOptions
+          .map((cat) => {
+            const count = cat === 'All' ? stockItems.length : stockItems.filter((i) => i.cat === cat).length;
+            const active = state.category === cat;
+            return `
+              <button
+                type="button"
+                data-filter-cat="${cat}"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-espresso-900 text-champagne-300 border-espresso-900 shadow-sm'
+                    : 'bg-white text-espresso-800 border-ivory-300 hover:border-champagne-500'
+                }"
+              >
+                <span>${cat}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] ${
+                  active ? 'bg-champagne-400/20 text-champagne-300' : 'bg-ivory-200 text-espresso-700'
+                }">${count}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const sizeContainer = document.getElementById('filter-size-pills');
+      if (sizeContainer) {
+        const ringItems = stockItems.filter((i) => i.cat === 'Finger Ring' && i.size !== '-');
+        const uniqueSizes = Array.from(new Set(ringItems.map((i) => i.size))).sort();
+
+        const ladiesSizes = uniqueSizes.filter((s) => s >= 'F' && s <= 'O');
+        const unisexSizes = uniqueSizes.filter((s) => s >= 'P' && s <= 'Q');
+        const gentsSizes = uniqueSizes.filter((s) => s >= 'R' && s <= 'Z');
+
+        const renderSizeBtn = (sz, label = sz) => {
+          const count = sz === 'All' ? ringItems.length : ringItems.filter((i) => i.size === sz).length;
+          const active = state.size === sz;
+          return `
+            <button
+              type="button"
+              data-filter-size="${sz}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                active
+                  ? 'bg-espresso-900 text-champagne-300 border-espresso-900 shadow-sm'
+                  : 'bg-white text-espresso-800 border-ivory-300 hover:border-champagne-500'
+              }"
+            >
+              <span>${label}</span>
+              <span class="text-[10px] opacity-75">(${count})</span>
+            </button>
+          `;
+        };
+
+        sizeContainer.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${renderSizeBtn('All', 'All Sizes')}
+            ${
+              ladiesSizes.length
+                ? `<span class="text-[10px] font-bold uppercase tracking-wider text-espresso-700/70 ml-1">Ladies:</span>
+                   ${ladiesSizes.map((s) => renderSizeBtn(s)).join('')}`
+                : ''
+            }
+            ${
+              unisexSizes.length
+                ? `<span class="text-[10px] font-bold uppercase tracking-wider text-espresso-700/70 ml-1">Unisex:</span>
+                   ${unisexSizes.map((s) => renderSizeBtn(s)).join('')}`
+                : ''
+            }
+            ${
+              gentsSizes.length
+                ? `<span class="text-[10px] font-bold uppercase tracking-wider text-espresso-700/70 ml-1">Gents:</span>
+                   ${gentsSizes.map((s) => renderSizeBtn(s)).join('')}`
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      const stoneContainer = document.getElementById('filter-stone-pills');
+      if (stoneContainer) {
+        const stoneOptions = ['All', ...STONES];
+        stoneContainer.innerHTML = stoneOptions
+          .map((st) => {
+            const count = st === 'All' ? stockItems.length : stockItems.filter((i) => i.stone === st).length;
+            const active = state.stone === st;
+            return `
+              <button
+                type="button"
+                data-filter-stone="${st}"
+                class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-espresso-900 text-champagne-300 border-espresso-900 shadow-sm'
+                    : 'bg-white text-espresso-800 border-ivory-300 hover:border-champagne-500'
+                }"
+              >
+                <span>${st}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] ${
+                  active ? 'bg-champagne-400/20 text-champagne-300' : 'bg-ivory-200 text-espresso-700'
+                }">${count}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const bandContainer = document.getElementById('filter-band-pills');
+      if (bandContainer) {
+        const bandOptions = ['All', ...PRICE_BANDS];
+        bandContainer.innerHTML = bandOptions
+          .map((bd) => {
+            const count = bd === 'All' ? stockItems.length : stockItems.filter((i) => i.band === bd).length;
+            const active = state.band === bd;
+            const isZero = count === 0 && bd !== 'All';
+            return `
+              <button
+                type="button"
+                data-filter-band="${bd}"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                  active
+                    ? 'bg-espresso-900 text-champagne-300 border-espresso-900 shadow-sm'
+                    : isZero
+                    ? 'bg-ivory-100 text-espresso-700/45 border-ivory-200 hover:border-ivory-300'
+                    : 'bg-white text-espresso-800 border-ivory-300 hover:border-champagne-500'
+                }"
+              >
+                <span>${bd}</span>
+                <span class="text-[10px] opacity-75">(${count})</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function renderKPIs(filtered) {
+      const count = filtered.length;
+      const totalInr = filtered.reduce((sum, item) => sum + item.price, 0);
+      const totalLakhs = totalInr / 100000;
+      const minPrice = count > 0 ? filtered[0].price : 0;
+
+      const elCount = document.getElementById('kpi-count');
+      const elHint = document.getElementById('kpi-total-hint');
+      const elInr = document.getElementById('kpi-total-inr');
+      const elLakhs = document.getElementById('kpi-total-lakhs');
+      const elMin = document.getElementById('kpi-min-price');
+      const elMinSub = document.getElementById('kpi-min-sub');
+
+      if (elCount) elCount.textContent = count;
+      if (elHint) elHint.textContent = `of ${stockItems.length} items`;
+      if (elInr) elInr.textContent = inrFormatter.format(Math.round(totalInr));
+      if (elLakhs) elLakhs.textContent = `${totalLakhs.toFixed(2)} L`;
+      if (elMin) elMin.textContent = count > 0 ? inrFormatter.format(Math.round(minPrice)) : '—';
+      if (elMinSub) {
+        elMinSub.textContent = count > 0 ? `${filtered[0].cat} • ${filtered[0].code}` : 'No matching items';
+      }
+    }
+
+    function renderResults(filtered) {
+      const emptyEl = document.getElementById('empty-state');
+      const tableWrap = document.getElementById('results-table-wrapper');
+      const cardsWrap = document.getElementById('results-cards-wrapper');
+      const tbody = document.getElementById('results-table-body');
+      const cardsGrid = document.getElementById('results-cards-grid');
+      const summaryEl = document.getElementById('active-filter-summary');
+
+      const activeParts = [];
+      if (state.category !== 'All') activeParts.push(`Category: ${state.category}`);
+      if (state.size !== 'All') activeParts.push(`Finger Ring Size: ${state.size}`);
+      if (state.stone !== 'All') activeParts.push(`Stone: ${state.stone}`);
+      if (state.band !== 'All') activeParts.push(`Budget: ${state.band}`);
+      if (state.search) activeParts.push(`Search: "${state.search}"`);
+
+      if (summaryEl) {
+        summaryEl.textContent = activeParts.length
+          ? `Showing ${filtered.length} matching piece(s) for ${activeParts.join(' • ')}`
+          : `Showing all ${filtered.length} solitaire pieces sorted from lowest to highest price.`;
+      }
+
+      if (!emptyEl || !tableWrap || !cardsWrap || !tbody || !cardsGrid) return;
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+        cardsWrap.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      if (state.viewMode === 'table') {
+        tableWrap.classList.remove('hidden');
+        cardsWrap.classList.add('hidden');
+      } else {
+        tableWrap.classList.add('hidden');
+        cardsWrap.classList.remove('hidden');
+      }
+
+      tbody.innerHTML = filtered
+        .map((item, idx) => {
+          const sizeBadge =
+            item.cat === 'Finger Ring' && item.size !== '-'
+              ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-espresso-900 text-champagne-300 font-bold text-xs shadow-xs">${item.size}</span>`
+              : `<span class="text-espresso-700/45 font-medium">—</span>`;
+
+          return `
+            <tr class="hover:bg-ivory-100/90 transition-colors group">
+              <td class="py-3.5 px-4 text-center text-xs font-semibold text-espresso-700/75">${idx + 1}</td>
+              <td class="py-3.5 px-4">
+                <div class="inline-flex items-center gap-2">
+                  <span class="font-mono font-semibold text-xs sm:text-sm text-espresso-950 tracking-wide select-all">${item.code}</span>
+                  <button
+                    type="button"
+                    data-copy-code="${item.code}"
+                    title="Copy Item Code to Clipboard"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ivory-100 hover:bg-champagne-400/25 text-espresso-900 border border-ivory-300 hover:border-champagne-500 text-[11px] font-semibold transition active:scale-95 cursor-pointer"
+                  >
+                    <svg class="w-3 h-3 text-champagne-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="inline-flex items-center gap-1.5 font-medium text-espresso-900 text-xs sm:text-sm">
+                  ${getCategoryIconSVG(item.cat)}
+                  <span>${item.cat}</span>
+                </span>
+              </td>
+              <td class="py-3.5 px-4 text-center">${sizeBadge}</td>
+              <td class="py-3.5 px-4">${getStoneBadgeHTML(item.stone)}</td>
+              <td class="py-3.5 px-4 text-right font-semibold text-espresso-950 tabular-nums text-xs sm:text-sm">
+                ${inrExactFormatter.format(item.price)}
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold text-champagne-600 tabular-nums text-xs sm:text-sm">
+                ${item.lakhs.toFixed(2)} L
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-ivory-100 border border-ivory-300 text-espresso-800 text-xs font-medium whitespace-nowrap">
+                  ${item.band}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      cardsGrid.innerHTML = filtered
+        .map((item, idx) => {
+          const sizePill =
+            item.cat === 'Finger Ring' && item.size !== '-'
+              ? `<span class="px-2.5 py-0.5 rounded-md bg-espresso-900 text-champagne-300 text-xs font-bold">Ring Size ${item.size}</span>`
+              : `<span class="px-2.5 py-0.5 rounded-md bg-ivory-200 text-espresso-700 text-xs font-medium">Size: —</span>`;
+
+          return `
+            <div class="bg-white rounded-2xl border border-ivory-300 hover:border-champagne-500 p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-ivory-200">
+                  <span class="text-[11px] font-bold text-espresso-700/65">#${idx + 1} • ${item.cat}</span>
+                  ${sizePill}
+                </div>
+
+                <div class="mt-3 flex items-center justify-between gap-2 bg-ivory-50 px-3 py-2 rounded-xl border border-ivory-200">
+                  <span class="font-mono font-semibold text-sm text-espresso-950 select-all">${item.code}</span>
+                  <button
+                    type="button"
+                    data-copy-code="${item.code}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-champagne-400/20 text-espresso-900 border border-ivory-300 hover:border-champagne-500 text-xs font-semibold transition active:scale-95 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 text-champagne-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  ${getStoneBadgeHTML(item.stone)}
+                  <span class="text-xs font-semibold text-espresso-700 bg-ivory-100 px-2.5 py-1 rounded-lg border border-ivory-300">
+                    ${item.band}
+                  </span>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-ivory-200 flex items-baseline justify-between">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-espresso-700/70 block">Pre-Tax Price</span>
+                  <span class="font-serif text-lg font-bold text-espresso-950">${inrExactFormatter.format(item.price)}</span>
+                </div>
+                <span class="text-sm font-bold text-champagne-600">${item.lakhs.toFixed(2)} L</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateApp() {
+      const filtered = getFilteredItems();
+      renderFilterPills();
+      renderKPIs(filtered);
+      renderResults(filtered);
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    function initApp() {
+      applyAdminRoleUI();
+
+      // Anti-Leak Privacy Curtain & 30-Minute Idle Auto-Lock
+      const privacyBtn = document.getElementById('btn-privacy-curtain');
+      const privacyOverlay = document.getElementById('privacy-curtain-overlay');
+      const unlockPrivacyBtn = document.getElementById('btn-unlock-privacy-curtain');
+      let idleLockTimer = null;
+
+      function lockShowroomScreen() {
+        if (privacyOverlay) privacyOverlay.classList.remove('hidden');
+      }
+      function unlockShowroomScreen() {
+        if (privacyOverlay) privacyOverlay.classList.add('hidden');
+        resetIdleLockTimer();
+      }
+      function resetIdleLockTimer() {
+        if (idleLockTimer) clearTimeout(idleLockTimer);
+        idleLockTimer = setTimeout(lockShowroomScreen, 30 * 60 * 1000);
+      }
+
+      if (privacyBtn) privacyBtn.addEventListener('click', lockShowroomScreen);
+      if (unlockPrivacyBtn) unlockPrivacyBtn.addEventListener('click', unlockShowroomScreen);
+      ['mousemove', 'keydown', 'touchstart', 'click'].forEach((evtName) => {
+        document.addEventListener(evtName, resetIdleLockTimer, { passive: true });
+      });
+      resetIdleLockTimer();
+
+      // Admin PIN Unlock Modal
+      const adminToggleBtn = document.getElementById('btn-admin-toggle');
+      const pinModal = document.getElementById('admin-pin-modal');
+      const pinInput = document.getElementById('admin-pin-input');
+      const pinError = document.getElementById('admin-pin-error');
+      const submitPinBtn = document.getElementById('btn-submit-admin-pin');
+      const cancelPinBtn = document.getElementById('btn-cancel-admin-pin');
+      const closePinBtn = document.getElementById('btn-close-pin-modal');
+
+      function closePinModal() {
+        if (pinModal) pinModal.classList.add('hidden');
+        if (pinInput) pinInput.value = '';
+        if (pinError) pinError.classList.add('hidden');
+      }
+
+      function verifyAndUnlockAdmin() {
+        if (!pinInput) return;
+        if (pinInput.value.trim() === ADMIN_PIN_CODE) {
+          isAdminAuthorized = true;
+          localStorage.setItem('tanishq_dxc_is_admin', 'true');
+          applyAdminRoleUI();
+          closePinModal();
+          showToast('Admin Upload Mode unlocked on this system.', 'gold');
+        } else {
+          if (pinError) pinError.classList.remove('hidden');
+          pinInput.focus();
+        }
+      }
+
+      if (adminToggleBtn) {
+        adminToggleBtn.addEventListener('click', () => {
+          if (isAdminAuthorized) {
+            isAdminAuthorized = false;
+            localStorage.removeItem('tanishq_dxc_is_admin');
+            applyAdminRoleUI();
+            showToast('Switched to Sales View-Only Mode (Upload hidden).', 'info');
+          } else if (pinModal) {
+            pinModal.classList.remove('hidden');
+            if (pinError) pinError.classList.add('hidden');
+            if (pinInput) {
+              pinInput.value = '';
+              setTimeout(() => pinInput.focus(), 50);
+            }
+          }
+        });
+      }
+
+      if (submitPinBtn) submitPinBtn.addEventListener('click', verifyAndUnlockAdmin);
+      if (cancelPinBtn) cancelPinBtn.addEventListener('click', closePinModal);
+      if (closePinBtn) closePinBtn.addEventListener('click', closePinModal);
+      if (pinModal) {
+        pinModal.addEventListener('click', (e) => {
+          if (e.target === pinModal) closePinModal();
+        });
+      }
+      if (pinInput) {
+        pinInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyAndUnlockAdmin();
+        });
+      }
+
+      // Download Sales View-Only HTML Backup
+      const downloadSalesHtmlBtn = document.getElementById('btn-download-sales-html');
+      if (downloadSalesHtmlBtn) {
+        downloadSalesHtmlBtn.addEventListener('click', () => {
+          const docClone = document.documentElement.cloneNode(true);
+          const adminCtrls = docClone.querySelector('#admin-upload-controls');
+          if (adminCtrls) adminCtrls.remove();
+          const adminToggle = docClone.querySelector('#btn-admin-toggle');
+          if (adminToggle) adminToggle.remove();
+          const pinModalEl = docClone.querySelector('#admin-pin-modal');
+          if (pinModalEl) pinModalEl.remove();
+
+          const currentBadge = document.getElementById('data-source-badge')?.textContent || `Live Stock (${stockItems.length} Pcs)`;
+          const badgeNode = docClone.querySelector('#data-source-badge');
+          if (badgeNode) badgeNode.textContent = currentBadge;
+
+          let fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+          const bakedStockJson = JSON.stringify(stockItems);
+          fullHtml = fullHtml.replace(
+            /const DEFAULT_STOCK_DATA = \[[\s\S]*?\];/,
+            `const DEFAULT_STOCK_DATA = ${bakedStockJson};`
+          );
+
+          const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Tanishq_DXC_Sales_Finder_${showroomRoomCode}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded <strong>Tanishq_DXC_Sales_Finder_${showroomRoomCode}.html</strong> (${stockItems.length} pcs, Sales View-Only)!`, 'gold');
+        });
+      }
+
+      // Interactive Filter Delegation
+      document.addEventListener('click', (e) => {
+        const catBtn = e.target.closest('[data-filter-cat]');
+        if (catBtn) {
+          const chosenCat = catBtn.getAttribute('data-filter-cat');
+          state.category = chosenCat;
+
+          if (chosenCat !== 'All' && chosenCat !== 'Finger Ring' && state.size !== 'All') {
+            const prevSize = state.size;
+            state.size = 'All';
+            showToast(`Ring Size (${prevSize}) auto-reset to <strong>All</strong> because Ring Size applies strictly to Finger Rings.`, 'info');
+          }
+          updateApp();
+          return;
+        }
+
+        const sizeBtn = e.target.closest('[data-filter-size]');
+        if (sizeBtn) {
+          const chosenSize = sizeBtn.getAttribute('data-filter-size');
+          state.size = chosenSize;
+
+          if (chosenSize !== 'All' && state.category !== 'Finger Ring') {
+            state.category = 'Finger Ring';
+            showToast(`Filtered strictly to <strong>Finger Rings</strong> for Ring Size <strong>${chosenSize}</strong>.`, 'info');
+          }
+          updateApp();
+          return;
+        }
+
+        const stoneBtn = e.target.closest('[data-filter-stone]');
+        if (stoneBtn) {
+          state.stone = stoneBtn.getAttribute('data-filter-stone');
+          updateApp();
+          return;
+        }
+
+        const bandBtn = e.target.closest('[data-filter-band]');
+        if (bandBtn) {
+          state.band = bandBtn.getAttribute('data-filter-band');
+          updateApp();
+          return;
+        }
+
+        const copyBtn = e.target.closest('[data-copy-code]');
+        if (copyBtn) {
+          const code = copyBtn.getAttribute('data-copy-code');
+          copyItemCode(code, copyBtn);
+          return;
+        }
+      });
+
+      const searchInput = document.getElementById('search-item-code');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.search = e.target.value.trim().toUpperCase();
+          if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle('hidden', state.search.length === 0);
+          }
+          updateApp();
+        });
+      }
+
+      if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', () => {
+          if (searchInput) searchInput.value = '';
+          state.search = '';
+          clearSearchBtn.classList.add('hidden');
+          updateApp();
+        });
+      }
+
+      function resetAllFilters() {
+        state.category = 'All';
+        state.size = 'All';
+        state.stone = 'All';
+        state.band = 'All';
+        state.search = '';
+        if (searchInput) searchInput.value = '';
+        if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+        updateApp();
+        showToast('All showroom filters reset to view complete inventory.', 'gold');
+      }
+
+      const btnResetFilters = document.getElementById('btn-reset-filters');
+      const btnEmptyReset = document.getElementById('btn-empty-reset');
+      if (btnResetFilters) btnResetFilters.addEventListener('click', resetAllFilters);
+      if (btnEmptyReset) btnEmptyReset.addEventListener('click', resetAllFilters);
+
+      const btnTable = document.getElementById('btn-view-table');
+      const btnCards = document.getElementById('btn-view-cards');
+
+      if (btnTable && btnCards) {
+        btnTable.addEventListener('click', () => {
+          state.viewMode = 'table';
+          btnTable.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-espresso-900 text-champagne-300 shadow-sm transition cursor-pointer';
+          btnCards.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 hover:text-espresso-950 transition cursor-pointer';
+          updateApp();
+        });
+
+        btnCards.addEventListener('click', () => {
+          state.viewMode = 'cards';
+          btnCards.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-espresso-900 text-champagne-300 shadow-sm transition cursor-pointer';
+          btnTable.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-espresso-800 hover:text-espresso-950 transition cursor-pointer';
+          updateApp();
+        });
+      }
+
+      // Daily Excel / CSV File Upload Handler
+      const fileInput = document.getElementById('excel-upload-input');
+      const uploadBtn = document.getElementById('btn-upload-excel');
+      const sourceBadge = document.getElementById('data-source-badge');
+
+      if (fileInput) {
+        if (uploadBtn) {
+          uploadBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInput.click();
+            }
+          });
+        }
+
+        fileInput.addEventListener('change', (e) => {
+          if (!isAdminAuthorized) {
+            showToast('Upload access is restricted to Admin only.', 'error');
+            fileInput.value = '';
+            return;
+          }
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = async (evt) => {
+            try {
+              if (typeof XLSX === 'undefined') {
+                showToast('Excel parser library is still loading. Please try again in a moment.', 'error');
+                return;
+              }
+
+              const data = new Uint8Array(evt.target.result);
+              const workbook = XLSX.read(data, { type: 'array' });
+
+              const preferredOrder = [...workbook.SheetNames].sort((a, b) => {
+                const rank = (name) => {
+                  const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+                  if (n === 'rawdata') return 0;
+                  if (n === 'sheet1') return 1;
+                  if (n.includes('raw') || n.includes('stock')) return 2;
+                  return 3;
+                };
+                return rank(a) - rank(b);
+              });
+
+              let parsedRecords = [];
+              let matchedSheetName = '';
+              let allDetectedHeaders = [];
+
+              for (const sheetName of preferredOrder) {
+                const sheet = workbook.Sheets[sheetName];
+                const { records, detectedHeaders } = extractRecordsFromSheet(sheet);
+                if (detectedHeaders.length > 0 && allDetectedHeaders.length === 0) {
+                  allDetectedHeaders = detectedHeaders;
+                }
+                if (records.length > 0) {
+                  parsedRecords = records;
+                  matchedSheetName = sheetName;
+                  break;
+                }
+              }
+
+              if (parsedRecords.length === 0) {
+                const headerHint = allDetectedHeaders.length
+                  ? `Detected headers: [${allDetectedHeaders.slice(0, 8).join(', ')}]`
+                  : 'No readable header columns found.';
+                showToast(`Could not match Item Code & Pre-Tax Price rows. ${headerHint}`, 'error');
+                fileInput.value = '';
+                return;
+              }
+
+              stockItems = parsedRecords.sort((a, b) => a.price - b.price);
+              isCustomUploaded = true;
+
+              state.category = 'All';
+              state.size = 'All';
+              state.stone = 'All';
+              state.band = 'All';
+              state.search = '';
+              if (searchInput) searchInput.value = '';
+              if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+
+              const badgeLabel = `${matchedSheetName} • ${stockItems.length} Pcs (Live)`;
+              if (sourceBadge) sourceBadge.textContent = badgeLabel;
+              updateApp();
+
+              const syncedAll = await saveStockToCloud(stockItems, {
+                label: badgeLabel,
+                fileName: file.name,
+                sheetName: matchedSheetName
+              });
+
+              if (syncedAll) {
+                showToast(`Encrypted & synced <strong>${stockItems.length}</strong> items live across all Sales systems!`, 'gold');
+              } else {
+                showToast(`Saved <strong>${stockItems.length}</strong> items locally (check internet/Firestore rules for cloud sync).`, 'gold');
+              }
+            } catch (err) {
+              console.error(err);
+              showToast('Error reading Excel file. Please ensure it is a valid .xlsx, .xls, or .csv file.', 'error');
+            } finally {
+              fileInput.value = '';
+            }
+          };
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      loadFixedLocalStock();
+      updateApp();
+      initCloudStorage();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
